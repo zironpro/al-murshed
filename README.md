@@ -48,7 +48,7 @@ The repo has a `Dockerfile` (Next.js standalone output on Node 24, non-root, por
 
 1. In Dokploy: **Create Application**, source **Git** (or the GitHub provider) → `https://github.com/zironpro/al-murshed.git`, branch `main`.
 2. **Build type:** Dockerfile (path `Dockerfile`, context `.`).
-3. **Build-time argument:** `NEXT_PUBLIC_SITE_URL=https://<your domain>`. It is baked in at build time, so a change needs a rebuild; without it, canonical links and the sitemap point at `http://localhost:3000`.
+3. **Build-time argument (optional):** `NEXT_PUBLIC_SITE_URL`. The Dockerfile defaults it to the live domain, `https://almuae.com` (live on the VPS since 18 Dec 2026); set it in Dokploy only to build for another domain. It is baked in at build time, so a change needs a rebuild.
 4. **Environment (runtime, optional):** `CONSULTATION_WEBHOOK_URL` (see the table above).
 5. **Domains:** add the domain, container port `3000`, HTTPS with Let's Encrypt. Point the domain's DNS A record at the VPS first.
 6. **Deploy.** Turn on auto-deploy (GitHub provider or webhook) so each push to `main` redeploys.
