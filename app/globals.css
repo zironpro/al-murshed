@@ -1,26 +1,405 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * IBM Plex Sans Arabic (SIL Open Font License), Arabic glyphs only, self-hosted so that
+ * Arabic pages can preload it (see app/[lang]/layout.tsx) without English pages paying for it.
+ * Latin characters on Arabic pages fall through to Plus Jakarta Sans.
+ */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/plex-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/plex-arabic-500.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/plex-arabic-600.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/plex-arabic-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * Alexandria (SIL Open Font License, Google Fonts), Arabic glyphs only: the Arabic heading font
+ * (client's choice, 28 Nov 2026). One variable file covers both heading weights.
+ */
+@font-face {
+  font-family: "Alexandria";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/alexandria-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+/* Phones and small tablets with a short screen (e.g. iPhone SE): less room under the stats */
+@custom-variant short-screen (@media (max-width: 1023.98px) and (max-height: 700px));
+
+@theme {
+  --color-ivory: #f5f4f1;
+  --color-stone: #edece9;
+  --color-mist: #e2e0db;
+  --color-charcoal: #1e1e1e;
+  --color-ink: #2b2a28;
+  --color-muted: #6e6b66;
+  --color-bronze: #8c621e; /* matches the logo */
+  --color-bronze-hover: #75511a; /* darker on hover keeps ivory text ≥ 4.5:1 */
+  --color-gold: #cca25f; /* light tint for dark sections */
+  --color-brand: #8c621e; /* sampled from the client logo (same as bronze) */
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic-display: "Alexandria", "IBM Plex Sans Arabic", var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-lux: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xs: 26rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------- Base ---------- */
+html {
+  background: var(--color-stone);
+  color: var(--color-charcoal);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background: linear-gradient(180deg, #edece9 0%, #f5f4f1 22%, #f1f0ed 55%, #f5f4f1 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+/* Arabic headings in Alexandria; body text stays in IBM Plex Sans Arabic. */
+html[lang="ar"] :is(h1, h2, h3, h4) {
+  font-family: var(--font-arabic-display);
+}
+
+/* Arabic script must never be letter-spaced or slanted. */
+html[dir="rtl"] body * {
+  letter-spacing: 0 !important;
+}
+html[dir="rtl"] .italic {
+  font-style: normal;
+}
+
+::selection {
+  background: var(--color-bronze);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bronze);
+  outline-offset: 3px;
+}
+
+/* Cursor-following light on [data-spotlight] cards (position fed by components/motion/Spotlight). */
+[data-spotlight] {
+  isolation: isolate;
+}
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot, rgb(255 255 255 / 0.26)), transparent 46%);
+}
+[data-spotlight="bronze"] {
+  --spot: rgb(140 98 30 / 0.13);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ---------- Accent word: same type, in the logo colour ---------- */
+.accent-word {
+  color: var(--color-bronze);
+}
+.accent-word--light {
+  color: var(--color-gold);
+}
+
+/* ---------- Utilities ---------- */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+@utility text-outline-bronze {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-bronze);
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* ---------- Page intro (pure CSS so it never waits for hydration; ≤1.2s) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #edece9, #f5f4f1);
+  pointer-events: none;
+  animation:
+    intro-out 0.55s var(--ease-in-out-lux) 0.65s forwards,
+    intro-hide 0s linear 1.2s forwards;
+}
+.intro__logo {
+  animation:
+    intro-logo-in 0.45s var(--ease-lux) both,
+    intro-logo-out 0.35s ease-in 0.62s forwards;
+}
+.intro__line {
+  transform-origin: left center;
+  animation: intro-line 0.6s var(--ease-in-out-lux) 0.05s both;
+}
+[dir="rtl"] .intro__line {
+  transform-origin: right center;
+}
+@keyframes intro-logo-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-logo-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes intro-hide {
+  to {
+    visibility: hidden;
+  }
+}
+html.skip-intro .intro {
+  display: none;
+}
+
+/* ---------- Hero load sequence ----------
+   Headline words + sub-line + CTA are CSS-driven (timed to the CSS intro) so the
+   LCP text and statue never wait for hydration. GSAP then brings in the seals + meta. */
+:root {
+  --intro-end: 0.78s;
+}
+html.skip-intro {
+  --intro-end: 0.05s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-word] {
+    animation: hero-rise 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-end) + var(--i, 0) * 85ms);
+  }
+  [dir="rtl"] [data-hero-word] {
+    animation-name: hero-rise-rtl;
+  }
+  [data-hero-fade="copy"] {
+    animation: hero-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--intro-end) + 0.5s + var(--i, 0) * 120ms);
+  }
+  /* Pre-hydration states for the GSAP-driven parts (JS only). */
+  html.js [data-hero-fade="meta"],
+  html.js [data-hero-fade="badge"] {
+    opacity: 0;
+  }
+  /* Lady Justice rises as the words land: CSS, so the LCP image never waits for JS. */
+  [data-hero-statue] {
+    animation: statue-rise 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+    animation-delay: calc(var(--intro-end) + 0.35s);
+  }
+}
+@keyframes statue-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* Arabic: the heading masks are deeper (see DisplayHeading), so the words start further down. */
+@keyframes hero-rise-rtl {
+  from {
+    transform: translateY(160%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-callig] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Pulse on a service card / Join Us panel reached from a menu or pin. */
+[data-flash] {
+  animation: flash 1.8s ease-out;
+}
+@keyframes flash {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--color-bronze);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+/* Appointment drawer */
+dialog.booking {
+  --dir: 1;
+}
+[dir="rtl"] dialog.booking {
+  --dir: -1;
+}
+dialog.booking[open] {
+  animation: booking-in 0.5s var(--ease-lux) both;
+}
+dialog.booking[data-closing="true"] {
+  animation: booking-out 0.26s ease-in both;
+}
+dialog.booking::backdrop {
+  background: rgb(30 30 30 / 0.5);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+@keyframes booking-in {
+  from {
+    transform: translateX(calc(var(--dir) * 100%));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes booking-out {
+  to {
+    transform: translateX(calc(var(--dir) * 100%));
+  }
+}
+
+/* Certificate viewer fades in (components/sections/Credentials.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.lightbox[open] {
+    animation: lightbox-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes scrollcue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
