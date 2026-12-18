@@ -5,6 +5,8 @@ import { defaultLocale, enabledLocales, locales } from "./i18n/config";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Minimal self-contained server in .next/standalone, used by the Dockerfile (Dokploy). Vercel ignores it.
+  output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [70, 75, 85],

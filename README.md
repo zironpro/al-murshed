@@ -42,6 +42,19 @@ Other scripts:
 
 > Tip: if the demo URL should not be indexed by Google while the old site is live, add a `noindex` rule in `app/robots.ts` for the preview deployment.
 
+### Deploy to a VPS with Dokploy
+
+The repo has a `Dockerfile` (Next.js standalone output on Node 24, non-root, port 3000), tested locally on 18 Dec 2026.
+
+1. In Dokploy: **Create Application**, source **Git** (or the GitHub provider) → `https://github.com/zironpro/al-murshed.git`, branch `main`.
+2. **Build type:** Dockerfile (path `Dockerfile`, context `.`).
+3. **Build-time argument:** `NEXT_PUBLIC_SITE_URL=https://<your domain>`. It is baked in at build time, so a change needs a rebuild; without it, canonical links and the sitemap point at `http://localhost:3000`.
+4. **Environment (runtime, optional):** `CONSULTATION_WEBHOOK_URL` (see the table above).
+5. **Domains:** add the domain, container port `3000`, HTTPS with Let's Encrypt. Point the domain's DNS A record at the VPS first.
+6. **Deploy.** Turn on auto-deploy (GitHub provider or webhook) so each push to `main` redeploys.
+
+To try the image locally: `docker build --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3002 -t almurshed-site . && docker run -p 3002:3000 almurshed-site`.
+
 ---
 
 ## Measured performance
